@@ -31,18 +31,18 @@ class PracticeStyle {
 }
 
 const practiceStyles = <String, PracticeStyle>{
-  'breathe': PracticeStyle('Breathe', 'Дыхание 4-7-8', Icons.air, Color(0xFF5CC8F5)),
-  'meditation': PracticeStyle('Meditation', 'Тишина и покой', Icons.self_improvement, Color(0xFFB79CFF)),
-  'timer': PracticeStyle('Focus Timer', 'Таймер фокуса', Icons.timer_outlined, Color(0xFFFF8E86)),
-  'canvas': PracticeStyle('Calm Canvas', 'Арт-терапия', Icons.brush_outlined, Color(0xFFFFBC5C)),
+  'breathe': PracticeStyle('Breathe', '4-7-8 breathing', Icons.air, Color(0xFF5CC8F5)),
+  'meditation': PracticeStyle('Meditation', 'Stillness and calm', Icons.self_improvement, Color(0xFFB79CFF)),
+  'timer': PracticeStyle('Focus Timer', 'Pomodoro focus', Icons.timer_outlined, Color(0xFFFF8E86)),
+  'canvas': PracticeStyle('Calm Canvas', 'Art therapy', Icons.brush_outlined, Color(0xFFFFBC5C)),
 };
 
 PracticeStyle practiceStyle(String type) =>
-    practiceStyles[type] ?? const PracticeStyle('Практика', '', Icons.spa, AppColors.primary);
+    practiceStyles[type] ?? const PracticeStyle('Practice', '', Icons.spa, AppColors.primary);
 
-const _months = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/// «30 ноя, 17:05»
+/// "30 Nov, 17:05"
 String formatDate(DateTime d) {
   String two(int v) => v.toString().padLeft(2, '0');
   return '${d.day} ${_months[d.month - 1]}, ${two(d.hour)}:${two(d.minute)}';

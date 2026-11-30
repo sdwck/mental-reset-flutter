@@ -54,12 +54,12 @@ class _LoginScreenState extends State<LoginScreen> {
     final value = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Адрес сервера'),
+        title: const Text('Server address'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('IP компьютера, на котором запущен backend, и порт.',
+            const Text('IP address and port of the computer running the backend.',
                 style: TextStyle(color: AppColors.textMuted)),
             const SizedBox(height: 14),
             TextField(
@@ -70,11 +70,11 @@ class _LoginScreenState extends State<LoginScreen> {
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Отмена')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
           FilledButton(
             style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
             onPressed: () => Navigator.pop(ctx, ctrl.text),
-            child: const Text('Сохранить'),
+            child: const Text('Save'),
           ),
         ],
       ),
@@ -100,13 +100,13 @@ class _LoginScreenState extends State<LoginScreen> {
                     const Center(child: AppLogo(size: 76)),
                     const SizedBox(height: 22),
                     Text(
-                      _register ? 'Создать аккаунт' : 'С возвращением',
+                      _register ? 'Create account' : 'Welcome back',
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      _register ? 'Сессии будут сохраняться в вашем дневнике' : 'Войдите, чтобы открыть дневник сессий',
+                      _register ? 'Your sessions will be saved to your journal' : 'Sign in to open your session journal',
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: AppColors.textMuted),
                     ),
@@ -120,7 +120,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         prefixIcon: Icon(Icons.alternate_email),
                       ),
                       validator: (v) => (v == null || !v.contains('@'))
-                          ? 'Введите корректный e-mail (содержащий @)'
+                          ? 'Enter a valid e-mail (must contain @)'
                           : null,
                     ),
                     const SizedBox(height: 14),
@@ -129,7 +129,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       obscureText: !_showPassword,
                       onFieldSubmitted: (_) => _busy ? null : _login(),
                       decoration: InputDecoration(
-                        labelText: 'Пароль',
+                        labelText: 'Password',
                         prefixIcon: const Icon(Icons.lock_outline),
                         suffixIcon: IconButton(
                           icon: Icon(_showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined),
@@ -137,7 +137,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       validator: (v) => (v == null || v.length < 6)
-                          ? 'Пароль должен содержать минимум 6 символов'
+                          ? 'Password must be at least 6 characters'
                           : null,
                     ),
                     const SizedBox(height: 24),
@@ -146,19 +146,19 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: _busy
                           ? const SizedBox.square(
                               dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.4))
-                          : Text(_register ? 'Зарегистрироваться' : 'Войти'),
+                          : Text(_register ? 'Sign up' : 'Sign in'),
                     ),
                     const SizedBox(height: 8),
                     TextButton(
                       onPressed: () => setState(() => _register = !_register),
-                      child: Text(_register ? 'Уже есть аккаунт? Войти' : 'Нет аккаунта? Регистрация'),
+                      child: Text(_register ? 'Already have an account? Sign in' : 'No account? Sign up'),
                     ),
                     const SizedBox(height: 20),
                     // L6: адрес backend-а меняется без пересборки (IP ноутбука в сети).
                     Center(
                       child: ActionChip(
                         avatar: const Icon(Icons.dns_outlined, size: 18, color: AppColors.textMuted),
-                        label: Text('Сервер: $server',
+                        label: Text('Server: $server',
                             style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
                         onPressed: _editServer,
                       ),

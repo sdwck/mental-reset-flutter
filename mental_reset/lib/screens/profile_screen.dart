@@ -13,7 +13,7 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Профиль')),
+      appBar: AppBar(title: const Text('Profile')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
         children: [
@@ -26,9 +26,9 @@ class ProfileScreen extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    StatTile(value: '${model.items.length}', label: 'сессий', icon: Icons.auto_stories_outlined),
+                    StatTile(value: '${model.items.length}', label: 'sessions', icon: Icons.auto_stories_outlined),
                     const SizedBox(width: 12),
-                    StatTile(value: '${model.totalMinutes}', label: 'минут', icon: Icons.timelapse),
+                    StatTile(value: '${model.totalMinutes}', label: 'minutes', icon: Icons.timelapse),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -38,18 +38,18 @@ class ProfileScreen extends StatelessWidget {
                     leading: fav == null
                         ? const Icon(Icons.favorite_border)
                         : PracticeBadge(type: fav, size: 40),
-                    title: const Text('Любимая практика'),
-                    subtitle: Text(favStyle == null ? 'Появится после первой сессии' : favStyle.name),
+                    title: const Text('Favorite practice'),
+                    subtitle: Text(favStyle == null ? 'Appears after your first session' : favStyle.name),
                   ),
                 ),
-                const SectionTitle('СИНХРОНИЗАЦИЯ'),
+                const SectionTitle('SYNC'),
                 Card(
                   child: ListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                     leading: Icon(model.isOffline ? Icons.cloud_off : Icons.cloud_done_outlined,
                         color: model.isOffline ? const Color(0xFFFFBC5C) : const Color(0xFF7EDC9A)),
-                    title: Text(model.isOffline ? 'Офлайн: данные из кэша' : 'Онлайн'),
-                    subtitle: Text('Неотправленных изменений: ${model.pendingCount}'),
+                    title: Text(model.isOffline ? 'Offline: showing cached data' : 'Online'),
+                    subtitle: Text('Unsynced changes: ${model.pendingCount}'),
                   ),
                 ),
               ],
@@ -63,8 +63,8 @@ class ProfileScreen extends StatelessWidget {
                   builder: (context, debug, _) => SwitchListTile(
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                     secondary: const Icon(Icons.wifi_off),
-                    title: const Text('Режим без сети'),
-                    subtitle: const Text('Запросы ведут себя как при обрыве связи'),
+                    title: const Text('Offline mode'),
+                    subtitle: const Text('Requests behave as if the network were down'),
                     value: debug.simulateFailure,
                     onChanged: (v) {
                       context.read<DebugSettings>().setSimulateFailure(v);
@@ -75,19 +75,19 @@ class ProfileScreen extends StatelessWidget {
                 const Divider(height: 1, indent: 16, endIndent: 16),
                 ListTile(
                   leading: const Icon(Icons.dns_outlined),
-                  title: const Text('Сервер'),
+                  title: const Text('Server'),
                   subtitle: Text(context.watch<ServerConfig>().url),
                 ),
               ],
             ),
           ),
-          const SectionTitle('АККАУНТ'),
+          const SectionTitle('ACCOUNT'),
           Card(
             child: ListTile(
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
               leading: const Icon(Icons.logout, color: Colors.redAccent),
-              title: const Text('Выйти', style: TextStyle(color: Colors.redAccent)),
-              subtitle: const Text('Локальный кэш и очередь будут очищены'),
+              title: const Text('Sign out', style: TextStyle(color: Colors.redAccent)),
+              subtitle: const Text('Local cache and sync queue will be cleared'),
               onTap: () async {
                 final sessions = context.read<SessionsModel>();
                 await context.read<AuthModel>().logout();

@@ -17,28 +17,28 @@ class MockSessionRepository implements SessionRepository {
   final List<MindfulSession> _db = [
     MindfulSession(
       id: '1',
-      title: 'Утреннее дыхание',
+      title: 'Morning breathing',
       practiceType: 'breathe',
       durationMin: 5,
-      notes: 'Спокойно начать день',
+      notes: 'Start the day calmly',
       soundEnabled: false,
       createdAt: DateTime(2026, 11, 20, 8, 30),
     ),
     MindfulSession(
       id: '2',
-      title: 'Фокус на лабах',
+      title: 'Focus on labs',
       practiceType: 'timer',
       durationMin: 25,
-      notes: 'Один помидор без телефона',
+      notes: 'One pomodoro without the phone',
       soundEnabled: true,
       createdAt: DateTime(2026, 11, 22, 15, 0),
     ),
     MindfulSession(
       id: '3',
-      title: 'Вечерняя перезагрузка',
+      title: 'Evening reset',
       practiceType: 'meditation',
       durationMin: 15,
-      notes: 'Снять напряжение после работы',
+      notes: 'Release the tension after work',
       soundEnabled: true,
       createdAt: DateTime(2026, 11, 24, 22, 10),
     ),
@@ -47,7 +47,7 @@ class MockSessionRepository implements SessionRepository {
   Future<Result<T>> _run<T>(T Function() op) async {
     await Future.delayed(delay);
     if (_shouldFail()) {
-      return const Err('Сервер недоступен (симуляция аварии). Попробуйте ещё раз.');
+      return const Err('Server unavailable (simulated failure). Please try again.');
     }
     try {
       return Ok(op());
@@ -58,7 +58,7 @@ class MockSessionRepository implements SessionRepository {
 
   MindfulSession _find(String id) => _db.firstWhere(
         (s) => s.id == id,
-        orElse: () => throw StateError('Сессия #$id не найдена'),
+        orElse: () => throw StateError('Session #$id not found'),
       );
 
   @override
@@ -89,7 +89,7 @@ class MockSessionRepository implements SessionRepository {
   @override
   Future<Result<MindfulSession>> update(MindfulSession session) => _run(() {
         final i = _db.indexWhere((s) => s.id == session.id);
-        if (i < 0) throw StateError('Сессия #${session.id} не найдена');
+        if (i < 0) throw StateError('Session #${session.id} not found');
         _db[i] = session;
         return session;
       });

@@ -61,7 +61,7 @@ class ApiClient {
     required T Function(dynamic json) parse,
   }) async {
     if (simulateOffline?.call() ?? false) {
-      return const Err('Нет сети (симуляция)', offline: true);
+      return const Err('No network (simulated)', offline: true);
     }
     final uri = Uri.parse('${server?.url ?? apiBaseUrl}$path').replace(queryParameters: query);
     final headers = {
@@ -76,15 +76,15 @@ class ApiClient {
       res = await http.Response.fromStream(
           await _http.send(req).timeout(const Duration(seconds: 8)));
     } on TimeoutException {
-      return const Err('Сервер не отвечает (таймаут)', offline: true);
+      return const Err('Server is not responding (timeout)', offline: true);
     } catch (_) {
-      return const Err('Нет связи с сервером. Проверьте, что backend запущен.', offline: true);
+      return const Err('Cannot reach the server. Make sure the backend is running.', offline: true);
     }
 
     if (res.statusCode == 401) {
       await _tokens.clear();
       onUnauthorized?.call();
-      return const Err('Сессия истекла, войдите снова');
+      return const Err('Session expired, please sign in again');
     }
     if (res.statusCode < 200 || res.statusCode >= 300) {
       return Err(_errorText(res));
@@ -94,7 +94,7 @@ class ApiClient {
       final decoded = res.body.isEmpty ? null : jsonDecode(utf8.decode(res.bodyBytes));
       return Ok(parse(decoded));
     } catch (_) {
-      return const Err('Некорректный ответ сервера');
+      return const Err('Invalid server response');
     }
   }
 
@@ -103,6 +103,6 @@ class ApiClient {
       final j = jsonDecode(utf8.decode(res.bodyBytes));
       if (j is Map && j['error'] is String) return '${j['error']} (HTTP ${res.statusCode})';
     } catch (_) {}
-    return 'Ошибка сервера (HTTP ${res.statusCode})';
+    return 'Server error (HTTP ${res.statusCode})';
   }
 }

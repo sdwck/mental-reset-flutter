@@ -1,6 +1,8 @@
-# L6: демо-данные для локального backend-а (http://localhost:5080).
-# Создаёт тестовый аккаунт и несколько сессий для скриншотов и защиты.
-# Только для локального лабораторного сервера.
+# L6: demo data for the local lab backend (http://localhost:5080).
+# Creates a test account and a few sessions for screenshots and the defense.
+# Local lab server only. -Reset deletes the account's existing sessions first.
+param([switch]$Reset)
+
 $api = 'http://localhost:5080'
 $account = @{ email = 'demo.l6@pam.md'; password = 'demo123' }
 
@@ -11,17 +13,24 @@ try {
 }
 $h = @{ Authorization = "Bearer $token" }
 
+if ($Reset) {
+    foreach ($s in (Invoke-RestMethod "$api/sessions?page=1&pageSize=100" -Headers $h).items) {
+        Invoke-RestMethod "$api/sessions/$($s.id)" -Method Delete -Headers $h | Out-Null
+    }
+}
+
 $sessions = @(
-    @{ title = 'Утреннее дыхание'; practiceType = 'breathe'; durationMin = 5; notes = 'Спокойно начать день'; soundEnabled = $false },
-    @{ title = 'Фокус на лабах'; practiceType = 'timer'; durationMin = 25; notes = 'Один помидор без телефона'; soundEnabled = $true },
-    @{ title = 'Перерыв между парами'; practiceType = 'canvas'; durationMin = 10; notes = 'Порисовать, переключиться'; soundEnabled = $false },
-    @{ title = 'Вечерняя перезагрузка'; practiceType = 'meditation'; durationMin = 15; notes = 'Снять напряжение после дня'; soundEnabled = $true }
+    @{ title = 'Morning breathing'; practiceType = 'breathe'; durationMin = 5; notes = 'Start the day calmly'; soundEnabled = $false },
+    @{ title = 'Focus on labs'; practiceType = 'timer'; durationMin = 25; notes = 'One pomodoro without the phone'; soundEnabled = $true },
+    @{ title = 'Break between classes'; practiceType = 'canvas'; durationMin = 10; notes = 'Draw something, switch off for a bit'; soundEnabled = $false },
+    @{ title = 'Evening reset'; practiceType = 'meditation'; durationMin = 15; notes = 'Release the tension after the day'; soundEnabled = $true },
+    @{ title = 'Breathing on the trolleybus'; practiceType = 'breathe'; durationMin = 7; notes = 'Recorded without network'; soundEnabled = $true }
 )
-$existing = (Invoke-RestMethod "$api/sessions?page=1&pageSize=50" -Headers $h).items
+$existing = (Invoke-RestMethod "$api/sessions?page=1&pageSize=100" -Headers $h).items
 foreach ($s in $sessions) {
     if ($existing.title -notcontains $s.title) {
         $body = [Text.Encoding]::UTF8.GetBytes(($s | ConvertTo-Json))
         Invoke-RestMethod "$api/sessions" -Method Post -Headers $h -ContentType 'application/json; charset=utf-8' -Body $body | Out-Null
     }
 }
-"seeded: $((Invoke-RestMethod "$api/sessions?page=1&pageSize=50" -Headers $h).total) sessions"
+"seeded: $((Invoke-RestMethod "$api/sessions?page=1&pageSize=100" -Headers $h).total) sessions"

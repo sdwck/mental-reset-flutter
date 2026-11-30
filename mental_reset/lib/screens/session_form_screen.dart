@@ -83,12 +83,12 @@ class _SessionFormScreenState extends State<SessionFormScreen> {
     switch (r) {
       case Ok(:final value):
         messenger.showSnackBar(SnackBar(
-            content: Text('✓ Сохранено: ${value.title} (+${value.durationMin} мин)')));
+            content: Text('✓ Saved: ${value.title} (+${value.durationMin} min)')));
         context.pop();
       case Err(:final message):
         messenger.showSnackBar(SnackBar(
-          content: Text('Ошибка: $message'),
-          action: SnackBarAction(label: 'Повторить', onPressed: _submit),
+          content: Text('Error: $message'),
+          action: SnackBarAction(label: 'Retry', onPressed: _submit),
         ));
     }
   }
@@ -98,7 +98,7 @@ class _SessionFormScreenState extends State<SessionFormScreen> {
     final accent = _practiceType == null ? AppColors.primary : practiceStyle(_practiceType!).color;
     return Scaffold(
       appBar: AppBar(
-        title: Text(_editing == null ? 'Новая сессия' : 'Редактирование',
+        title: Text(_editing == null ? 'New session' : 'Edit session',
             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
       ),
       body: Form(
@@ -106,11 +106,11 @@ class _SessionFormScreenState extends State<SessionFormScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
           children: [
-            const SectionTitle('ПРАКТИКА'),
+            const SectionTitle('PRACTICE'),
             // Выбор практики плитками вместо выпадающего списка; валидация через FormField.
             FormField<String>(
               initialValue: _practiceType,
-              validator: (_) => _practiceType == null ? 'Выберите тип практики' : null,
+              validator: (_) => _practiceType == null ? 'Choose a practice' : null,
               builder: (field) => Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -142,13 +142,13 @@ class _SessionFormScreenState extends State<SessionFormScreen> {
                 ],
               ),
             ),
-            const SectionTitle('ОПИСАНИЕ'),
+            const SectionTitle('DETAILS'),
             TextFormField(
               controller: _titleCtrl,
               textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(labelText: 'Название сессии', prefixIcon: Icon(Icons.title)),
+              decoration: const InputDecoration(labelText: 'Session title', prefixIcon: Icon(Icons.title)),
               validator: (v) => (v == null || v.trim().length < 3)
-                  ? 'Название обязательно (мин. 3 символа)'
+                  ? 'Title is required (at least 3 characters)'
                   : null,
             ),
             const SizedBox(height: 14),
@@ -157,13 +157,13 @@ class _SessionFormScreenState extends State<SessionFormScreen> {
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               decoration: const InputDecoration(
-                labelText: 'Длительность, минут (1–120)',
+                labelText: 'Duration, minutes (1–120)',
                 prefixIcon: Icon(Icons.timer_outlined),
               ),
               validator: (v) {
                 final n = int.tryParse(v ?? '');
                 return (n == null || n < 1 || n > 120)
-                    ? 'Укажите длительность от 1 до 120 мин'
+                    ? 'Enter a duration from 1 to 120 min'
                     : null;
               },
             ),
@@ -174,7 +174,7 @@ class _SessionFormScreenState extends State<SessionFormScreen> {
                 for (final m in _quickDurations)
                   ChoiceChip(
                     showCheckmark: false,
-                    label: Text('$m мин'),
+                    label: Text('$m min'),
                     selected: _durationCtrl.text == '$m',
                     selectedColor: accent.withValues(alpha: 0.25),
                     onSelected: (_) => setState(() => _durationCtrl.text = '$m'),
@@ -186,11 +186,11 @@ class _SessionFormScreenState extends State<SessionFormScreen> {
               controller: _notesCtrl,
               maxLines: 4,
               decoration: const InputDecoration(
-                labelText: 'Заметки и намерения',
+                labelText: 'Notes and intentions',
                 alignLabelWithHint: true,
               ),
               validator: (v) => (v == null || v.trim().length < 5)
-                  ? 'Добавьте описание намерения (мин. 5 символов)'
+                  ? 'Describe your intention (at least 5 characters)'
                   : null,
             ),
             const SizedBox(height: 14),
@@ -198,7 +198,7 @@ class _SessionFormScreenState extends State<SessionFormScreen> {
               child: SwitchListTile(
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                 secondary: Icon(_soundEnabled ? Icons.volume_up_outlined : Icons.volume_off_outlined),
-                title: const Text('Звуковое сопровождение'),
+                title: const Text('Background sound'),
                 value: _soundEnabled,
                 onChanged: (v) => setState(() => _soundEnabled = v),
               ),
@@ -209,7 +209,7 @@ class _SessionFormScreenState extends State<SessionFormScreen> {
               child: _saving
                   ? const SizedBox(
                       width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4))
-                  : const Text('Сохранить сессию'),
+                  : const Text('Save session'),
             ),
           ],
         ),

@@ -22,7 +22,7 @@ class WelcomeScreen extends StatelessWidget {
                     style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
                 const SizedBox(height: 10),
                 const Text(
-                  'Найди минуту для себя.\nДыхание, медитация, фокус и арт-терапия.',
+                  'Find a moment for yourself.\nBreathing, meditation, focus and art therapy.',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 16, height: 1.4, color: AppColors.textMuted),
                 ),
@@ -44,7 +44,7 @@ class WelcomeScreen extends StatelessWidget {
                 const Spacer(flex: 4),
                 FilledButton(
                   onPressed: () => context.go('/auth'),
-                  child: const Text('Начать'),
+                  child: const Text('Get started'),
                 ),
               ],
             ),

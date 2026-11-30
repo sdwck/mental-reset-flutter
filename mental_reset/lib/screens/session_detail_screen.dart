@@ -40,10 +40,10 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Сессия', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+        title: const Text('Session', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
         actions: [
           IconButton(
-            tooltip: 'Редактировать',
+            tooltip: 'Edit',
             icon: const Icon(Icons.edit_outlined),
             onPressed: () => context.push('/journal/session/${widget.sessionId}/edit'),
           ),
@@ -124,20 +124,20 @@ class _Details extends StatelessWidget {
         const SizedBox(height: 14),
         Row(
           children: [
-            StatTile(value: '${s.durationMin} мин', label: 'длительность', icon: Icons.timer_outlined),
+            StatTile(value: '${s.durationMin} min', label: 'duration', icon: Icons.timer_outlined),
             const SizedBox(width: 12),
             StatTile(
-              value: s.soundEnabled ? 'Со звуком' : 'Тишина',
-              label: 'сопровождение',
+              value: s.soundEnabled ? 'With sound' : 'Silence',
+              label: 'background',
               icon: s.soundEnabled ? Icons.volume_up_outlined : Icons.volume_off_outlined,
             ),
           ],
         ),
-        const SectionTitle('ЗАМЕТКИ И НАМЕРЕНИЯ'),
+        const SectionTitle('NOTES AND INTENTIONS'),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(18),
-            child: Text(s.notes.isEmpty ? 'Без заметок' : s.notes,
+            child: Text(s.notes.isEmpty ? 'No notes' : s.notes,
                 style: const TextStyle(fontSize: 16, height: 1.45)),
           ),
         ),

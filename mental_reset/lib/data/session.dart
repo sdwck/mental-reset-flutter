@@ -77,8 +77,8 @@ class MindfulSession {
 }
 
 const practiceTypeLabels = {
-  'breathe': 'Дыхание (Breathe 4-7-8)',
-  'meditation': 'Медитация спокойствия',
-  'timer': 'Таймер фокуса (Pomodoro)',
-  'canvas': 'Арт-терапия (Calm Canvas)',
+  'breathe': 'Breathe (4-7-8)',
+  'meditation': 'Calm meditation',
+  'timer': 'Focus timer (Pomodoro)',
+  'canvas': 'Art therapy (Calm Canvas)',
 };

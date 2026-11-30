@@ -144,7 +144,7 @@ class CachedSessionRepository implements SessionRepository, OfflineAware {
     for (final s in cached) {
       if (s.id == id) return Ok(s);
     }
-    return const Err('Сессии нет в офлайн-кэше', offline: true);
+    return const Err('This session is not in the offline cache', offline: true);
   }
 
   // ---------- запись ----------

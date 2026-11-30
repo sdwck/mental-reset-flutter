@@ -12,10 +12,10 @@ class ActivitiesHubScreen extends StatelessWidget {
 
   static String _greeting() {
     final h = DateTime.now().hour;
-    if (h < 5) return 'Доброй ночи';
-    if (h < 12) return 'Доброе утро';
-    if (h < 18) return 'Добрый день';
-    return 'Добрый вечер';
+    if (h < 5) return 'Good night';
+    if (h < 12) return 'Good morning';
+    if (h < 18) return 'Good afternoon';
+    return 'Good evening';
   }
 
   @override
@@ -27,7 +27,7 @@ class ActivitiesHubScreen extends StatelessWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/home/new-session'),
         icon: const Icon(Icons.add),
-        label: const Text('Новая сессия'),
+        label: const Text('New session'),
       ),
       body: SafeArea(
         child: ListView(
@@ -35,16 +35,16 @@ class ActivitiesHubScreen extends StatelessWidget {
           children: [
             Text(_greeting(), style: const TextStyle(fontSize: 15, color: AppColors.textMuted)),
             const SizedBox(height: 4),
-            const Text('Как ты сегодня?', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
+            const Text('How are you today?', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
             const SizedBox(height: 18),
             Row(
               children: [
-                StatTile(value: '${week.$1}', label: 'сессий за неделю', icon: Icons.event_available),
+                StatTile(value: '${week.$1}', label: 'sessions this week', icon: Icons.event_available),
                 const SizedBox(width: 12),
-                StatTile(value: '${week.$2}', label: 'минут за неделю', icon: Icons.timelapse),
+                StatTile(value: '${week.$2}', label: 'minutes this week', icon: Icons.timelapse),
               ],
             ),
-            const SectionTitle('ПРАКТИКИ'),
+            const SectionTitle('PRACTICES'),
             GridView.count(
               crossAxisCount: 2,
               shrinkWrap: true,

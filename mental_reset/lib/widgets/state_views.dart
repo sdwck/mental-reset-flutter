@@ -72,10 +72,10 @@ class OfflineBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const accent = Color(0xFFFFBC5C);
-    final title = offline ? 'Нет связи с сервером' : 'Есть неотправленные изменения';
+    final title = offline ? 'No connection to the server' : 'You have unsynced changes';
     final details = [
-      if (offline && cachedAt != null) 'данные от ${_time(cachedAt!)}',
-      if (pending > 0) 'ждут отправки: $pending',
+      if (offline && cachedAt != null) 'data from ${_time(cachedAt!)}',
+      if (pending > 0) 'waiting to sync: $pending',
     ].join(', ');
     return Container(
       key: const Key('offline-banner'),
@@ -105,7 +105,7 @@ class OfflineBanner extends StatelessWidget {
                   child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)),
                 )
               : IconButton(
-                  tooltip: 'Синхронизировать',
+                  tooltip: 'Sync now',
                   onPressed: onSync,
                   icon: const Icon(Icons.sync, color: accent),
                 ),
@@ -138,7 +138,7 @@ class ErrorView extends StatelessWidget {
               child: const Icon(Icons.cloud_off, size: 40, color: Colors.redAccent),
             ),
             const SizedBox(height: 18),
-            const Text('Не удалось загрузить', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+            const Text('Could not load', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
             Text(message, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textMuted)),
             const SizedBox(height: 20),
@@ -146,7 +146,7 @@ class ErrorView extends StatelessWidget {
               style: FilledButton.styleFrom(minimumSize: const Size(180, 48)),
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Повторить'),
+              label: const Text('Retry'),
             ),
           ],
         ),

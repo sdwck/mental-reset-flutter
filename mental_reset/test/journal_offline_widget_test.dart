@@ -44,7 +44,7 @@ void main() {
     expect(find.text('Утро'), findsOneWidget, reason: 'из кэша');
     expect(find.text('Без сети'), findsOneWidget);
     expect(find.byKey(const Key('offline-banner')), findsOneWidget);
-    expect(find.textContaining('ждут отправки: 1'), findsOneWidget);
+    expect(find.textContaining('waiting to sync: 1'), findsOneWidget);
     expect(find.byIcon(Icons.cloud_upload_outlined), findsOneWidget);
 
     // Связь вернулась → «Синхронизировать» → плашка исчезает.

@@ -13,21 +13,21 @@ class NatureSoundsScreen extends StatefulWidget {
 
 class _NatureSoundsScreenState extends State<NatureSoundsScreen> {
   static const _sounds = [
-    ('Дождь', 'Мягкий ливень за окном', Icons.water_drop_outlined, Color(0xFF5CC8F5)),
-    ('Лес', 'Птицы и шелест листьев', Icons.forest_outlined, Color(0xFF7EDC9A)),
-    ('Волны', 'Прибой на рассвете', Icons.waves, Color(0xFF8EA8FF)),
-    ('Костёр', 'Треск поленьев', Icons.local_fire_department_outlined, Color(0xFFFFBC5C)),
+    ('Rain', 'Soft rain outside the window', Icons.water_drop_outlined, Color(0xFF5CC8F5)),
+    ('Forest', 'Birds and rustling leaves', Icons.forest_outlined, Color(0xFF7EDC9A)),
+    ('Waves', 'Surf at sunrise', Icons.waves, Color(0xFF8EA8FF)),
+    ('Campfire', 'Crackling logs', Icons.local_fire_department_outlined, Color(0xFFFFBC5C)),
   ];
   String? _playing;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Звуки природы')),
+      appBar: AppBar(title: const Text('Nature sounds')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
         children: [
-          const Text('Фон для дыхания, фокуса или сна. Нажми ещё раз, чтобы выключить.',
+          const Text('Background for breathing, focus or sleep. Tap again to turn it off.',
               style: TextStyle(color: AppColors.textMuted)),
           const SizedBox(height: 18),
           GridView.count(
@@ -58,7 +58,7 @@ class _NatureSoundsScreenState extends State<NatureSoundsScreen> {
                     key: ValueKey(_playing),
                     child: ListTile(
                       leading: const Icon(Icons.graphic_eq, color: AppColors.primary),
-                      title: Text('Сейчас звучит: $_playing'),
+                      title: Text('Now playing: $_playing'),
                       trailing: IconButton(
                         icon: const Icon(Icons.stop_circle_outlined),
                         onPressed: () => setState(() => _playing = null),

@@ -17,8 +17,8 @@ class JournalScreen extends StatelessWidget {
     final r = await context.read<SessionsModel>().remove(s.id);
     if (!context.mounted) return;
     final text = switch (r) {
-      Ok() => 'Сессия «${s.title}» удалена',
-      Err(:final message) => 'Не удалось удалить: $message',
+      Ok() => 'Session "${s.title}" deleted',
+      Err(:final message) => 'Could not delete: $message',
     };
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
@@ -27,9 +27,9 @@ class JournalScreen extends StatelessWidget {
     final report = await context.read<SessionsModel>().syncNow();
     if (!context.mounted || report == null) return;
     final text = report.left > 0
-        ? 'Сервер недоступен, в очереди: ${report.left}'
-        : 'Синхронизировано: ${report.sent}'
-            '${report.dropped > 0 ? ', отклонено сервером: ${report.dropped}' : ''}';
+        ? 'Server unavailable, still queued: ${report.left}'
+        : 'Synced: ${report.sent}'
+            '${report.dropped > 0 ? ', rejected by server: ${report.dropped}' : ''}';
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
@@ -41,19 +41,19 @@ class JournalScreen extends StatelessWidget {
     final Widget body = switch (model.status) {
       LoadStatus.loading => const LoadingView(),
       LoadStatus.error => ErrorView(
-          message: model.error ?? 'Ошибка',
+          message: model.error ?? 'Error',
           onRetry: () => context.read<SessionsModel>().load(),
         ),
       LoadStatus.data => model.items.isEmpty
           ? EmptyView(
               icon: Icons.auto_stories_outlined,
-              title: 'Пока нет сессий',
-              text: 'Выбери практику на главном экране, и она появится здесь.',
+              title: 'No sessions yet',
+              text: 'Pick a practice on the home screen and it will show up here.',
               action: FilledButton.tonalIcon(
                 style: FilledButton.styleFrom(minimumSize: const Size(180, 48)),
                 onPressed: () => context.go('/home'),
                 icon: const Icon(Icons.spa_outlined),
-                label: const Text('К практикам'),
+                label: const Text('Go to practices'),
               ),
             )
           : RefreshIndicator(
@@ -63,12 +63,12 @@ class JournalScreen extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      StatTile(value: '${model.items.length}', label: 'всего сессий', icon: Icons.auto_stories_outlined),
+                      StatTile(value: '${model.items.length}', label: 'sessions total', icon: Icons.auto_stories_outlined),
                       const SizedBox(width: 12),
-                      StatTile(value: '${model.totalMinutes}', label: 'минут осознанности', icon: Icons.timelapse),
+                      StatTile(value: '${model.totalMinutes}', label: 'mindful minutes', icon: Icons.timelapse),
                     ],
                   ),
-                  const SectionTitle('ИСТОРИЯ'),
+                  const SectionTitle('HISTORY'),
                   for (final s in model.items)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 10),
@@ -90,7 +90,7 @@ class JournalScreen extends StatelessWidget {
                     ),
                   const Padding(
                     padding: EdgeInsets.only(top: 6),
-                    child: Text('Смахни карточку влево, чтобы удалить',
+                    child: Text('Swipe a card left to delete it',
                         textAlign: TextAlign.center,
                         style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
                   ),
@@ -102,7 +102,7 @@ class JournalScreen extends StatelessWidget {
     final showBanner = model.status == LoadStatus.data && (model.isOffline || model.pendingCount > 0);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Дневник')),
+      appBar: AppBar(title: const Text('Journal')),
       body: Column(
         children: [
           if (showBanner)
@@ -152,7 +152,7 @@ class _SessionCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 4),
-                    Text('${style.name} · ${s.durationMin} мин · ${formatDate(s.createdAt)}',
+                    Text('${style.name} · ${s.durationMin} min · ${formatDate(s.createdAt)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
@@ -162,9 +162,9 @@ class _SessionCard extends StatelessWidget {
               // L6: запись изменена без сети и ещё не на сервере.
               pending
                   ? const Tooltip(
-                      message: 'Ещё не отправлено на сервер',
+                      message: 'Not sent to the server yet',
                       child: Icon(Icons.cloud_upload_outlined, color: AppColors.primary,
-                          semanticLabel: 'не отправлено'),
+                          semanticLabel: 'not synced'),
                     )
                   : const Icon(Icons.chevron_right, color: AppColors.textMuted),
             ],
