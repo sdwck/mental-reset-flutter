@@ -10,10 +10,22 @@ import 'package:mental_reset/state/auth_model.dart';
 import 'package:mental_reset/data/token_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-void main() {
-  HttpOverrides.global = null; // разрешить реальную сеть в тесте
+Future<bool> _backendUp() async {
+  try {
+    final s = await Socket.connect('localhost', 5080, timeout: const Duration(seconds: 1));
+    s.destroy();
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
 
-  test('login + CRUD через HttpSessionRepository', () async {
+Future<void> main() async {
+  HttpOverrides.global = null; // разрешить реальную сеть в тесте
+  final up = await _backendUp();
+
+  test('login + CRUD через HttpSessionRepository',
+      skip: up ? false : 'backend не запущен на localhost:5080', () async {
     SharedPreferences.setMockInitialValues({});
     final tokens = TokenStore();
     final api = ApiClient(tokens);

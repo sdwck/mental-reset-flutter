@@ -55,7 +55,10 @@ class JournalScreen extends StatelessWidget {
                       title: Text(s.title),
                       subtitle: Text(
                           '${practiceTypeLabels[s.practiceType]} · ${s.durationMin} мин'),
-                      trailing: const Icon(Icons.chevron_right),
+                      // L6: запись изменена без сети и ещё не на сервере.
+                      trailing: model.isPending(s.id)
+                          ? const Icon(Icons.cloud_upload_outlined, semanticLabel: 'не отправлено')
+                          : const Icon(Icons.chevron_right),
                       onTap: () => context.push('/journal/session/${s.id}'),
                     ),
                   );
@@ -64,9 +67,33 @@ class JournalScreen extends StatelessWidget {
             ),
     };
 
+    final showBanner = model.status == LoadStatus.data && (model.isOffline || model.pendingCount > 0);
+
     return Scaffold(
       appBar: AppBar(title: const Text('Дневник сессий')),
-      body: body,
+      body: Column(
+        children: [
+          if (showBanner)
+            OfflineBanner(
+              offline: model.isOffline,
+              cachedAt: model.cachedAt,
+              pending: model.pendingCount,
+              syncing: model.syncing,
+              onSync: () => _sync(context),
+            ),
+          Expanded(child: body),
+        ],
+      ),
     );
+  }
+
+  Future<void> _sync(BuildContext context) async {
+    final report = await context.read<SessionsModel>().syncNow();
+    if (!context.mounted || report == null) return;
+    final text = report.left > 0
+        ? 'Сервер недоступен, в очереди: ${report.left}'
+        : 'Синхронизировано: ${report.sent}'
+            '${report.dropped > 0 ? ', отклонено сервером: ${report.dropped}' : ''}';
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 }

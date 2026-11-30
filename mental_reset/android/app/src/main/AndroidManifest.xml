@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- L6: release-сборке нужен доступ в сеть (в debug он добавляется автоматически). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="mental_reset"
+        android:label="Mental Reset"
+        android:usesCleartextTraffic="true"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

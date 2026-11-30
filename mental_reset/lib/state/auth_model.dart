@@ -6,10 +6,13 @@ import '../data/token_store.dart';
 
 /// Состояние аутентификации: есть ли сохранённый JWT.
 class AuthModel extends ChangeNotifier {
-  AuthModel(this._api, this._tokens);
+  AuthModel(this._api, this._tokens, {this.onLogout});
 
   final ApiClient _api;
   final TokenStore _tokens;
+
+  /// L6: очистка локального кэша и очереди при выходе.
+  final Future<void> Function()? onLogout;
 
   bool get isLoggedIn => _tokens.token != null;
 
@@ -34,6 +37,7 @@ class AuthModel extends ChangeNotifier {
 
   Future<void> logout() async {
     await _tokens.clear();
+    await onLogout?.call();
     notifyListeners();
   }
 

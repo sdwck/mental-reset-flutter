@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 
-/// Переключатель аварии mock-репозитория (виден в Профиле).
+/// L6: переключатель «Режим без сети» (виден в Профиле).
+/// ApiClient при включённом флаге отвечает так же, как при реальном обрыве связи,
+/// поэтому офлайн-режим можно показать на защите, не останавливая backend.
 class DebugSettings extends ChangeNotifier {
   bool _simulateFailure = false;
   bool get simulateFailure => _simulateFailure;

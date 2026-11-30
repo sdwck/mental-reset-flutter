@@ -1,7 +1,7 @@
 name: mental_reset
-description: Mental Reset — PAM lab project (L4 state management + repository).
+description: Mental Reset — PAM course project (L2–L6, offline cache, release build).
 publish_to: 'none'
-version: 0.4.0
+version: 1.0.0+1
 
 environment:
   sdk: ^3.8.0

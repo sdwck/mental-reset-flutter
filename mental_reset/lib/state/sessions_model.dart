@@ -3,6 +3,7 @@ import 'dart:collection';
 import 'package:flutter/foundation.dart';
 
 import '../core/result.dart';
+import '../data/cached_session_repository.dart';
 import '../data/session.dart';
 import '../data/session_repository.dart';
 
@@ -18,6 +19,7 @@ class SessionsModel extends ChangeNotifier {
   List<MindfulSession> _items = [];
   LoadStatus _status = LoadStatus.loading;
   String? _error;
+  bool _syncing = false;
 
   /// Наружу — только read-only представление коллекции.
   UnmodifiableListView<MindfulSession> get items => UnmodifiableListView(_items);
@@ -25,6 +27,22 @@ class SessionsModel extends ChangeNotifier {
   String? get error => _error;
 
   int get totalMinutes => _items.fold(0, (sum, s) => sum + s.durationMin);
+
+  // ---------- L6: офлайн-состояние (если репозиторий его поддерживает) ----------
+
+  OfflineAware? get _offlineRepo => _repo is OfflineAware ? _repo as OfflineAware : null;
+
+  /// Данные показаны из локального кэша, сервер недоступен.
+  bool get isOffline => _offlineRepo?.isOffline ?? false;
+
+  /// Когда список последний раз пришёл с сервера.
+  DateTime? get cachedAt => _offlineRepo?.cachedAt;
+
+  int get pendingCount => _offlineRepo?.pendingIds.length ?? 0;
+
+  bool isPending(String id) => _offlineRepo?.pendingIds.contains(id) ?? false;
+
+  bool get syncing => _syncing;
 
   MindfulSession? byId(String id) {
     for (final s in _items) {
@@ -47,6 +65,23 @@ class SessionsModel extends ChangeNotifier {
         _status = LoadStatus.error;
     }
     notifyListeners();
+  }
+
+  /// Кнопка «Синхронизировать»: отправить очередь и перечитать список.
+  /// Список не скрывается индикатором загрузки — пользователь видит свои данные.
+  Future<SyncReport?> syncNow() async {
+    final repo = _offlineRepo;
+    if (repo == null || _syncing) return null;
+    _syncing = true;
+    notifyListeners();
+    final report = await repo.sync();
+    if (await _repo.getAll() case Ok(:final value)) {
+      _items = [...value];
+      _status = LoadStatus.data;
+    }
+    _syncing = false;
+    notifyListeners();
+    return report;
   }
 
   /// Загрузка одной сессии — для экрана деталей (свои три состояния).
@@ -77,5 +112,13 @@ class SessionsModel extends ChangeNotifier {
       notifyListeners();
     }
     return r;
+  }
+
+  /// Выход: список предыдущего пользователя не должен остаться в памяти.
+  void reset() {
+    _items = [];
+    _status = LoadStatus.loading;
+    _error = null;
+    notifyListeners();
   }
 }

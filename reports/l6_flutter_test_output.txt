@@ -1,0 +1,18 @@
+00:00 +0: test/cached_repository_test.dart: онлайн: список приходит с сервера и сохраняется в кэш
+00:00 +1: test/cached_repository_test.dart: офлайн: после удачной загрузки список берётся из кэша
+00:00 +2: test/cached_repository_test.dart: кэш переживает перезапуск приложения (новый экземпляр репозитория)
+00:00 +3: test/cached_repository_test.dart: офлайн без кэша — честная ошибка, а не пустой список
+00:00 +4: test/cached_repository_test.dart: ошибка сервера (не сеть) не подменяется кэшем
+00:00 +5: test/cached_repository_test.dart: офлайн-создание: локальный id и очередь; при связи — отправка и замена id
+00:00 +6: test/cached_repository_test.dart: создать и удалить без сети — на сервер ничего не уходит
+00:00 +7: test/cached_repository_test.dart: правка созданной офлайн записи меняет тело отложенного create
+00:00 +8: test/cached_repository_test.dart: несколько правок офлайн схлопываются, удаление отменяет правки
+00:00 +9: test/cached_repository_test.dart: getAll сначала отправляет очередь, потом читает актуальный список
+00:00 +10: test/cached_repository_test.dart: связь пропала посреди синхронизации — остаток очереди сохраняется
+00:00 +11: test/cached_repository_test.dart: сервер отверг операцию (запись уже удалена) — она снимается с очереди
+00:00 +12: test/cached_repository_test.dart: офлайн-детали: запись отдаётся из кэша
+00:00 +13: test/cached_repository_test.dart: выход из аккаунта очищает кэш и очередь
+00:00 +14: test/http_repository_test.dart: login + CRUD через HttpSessionRepository
+00:00 +15: test/journal_offline_widget_test.dart: онлайн: список без плашки
+00:00 +16: test/journal_offline_widget_test.dart: офлайн: данные из кэша, плашка и значок неотправленного
+00:00 +17: All tests passed!

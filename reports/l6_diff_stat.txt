@@ -1,0 +1,14 @@
+ .../android/app/src/main/AndroidManifest.xml       |  5 ++-
+ mental_reset/lib/core/result.dart                  |  7 +++-
+ mental_reset/lib/data/api_client.dart              | 13 ++++--
+ mental_reset/lib/data/session.dart                 | 16 +++++++-
+ mental_reset/lib/main.dart                         | 14 +++++--
+ mental_reset/lib/screens/journal_screen.dart       | 31 +++++++++++++-
+ mental_reset/lib/screens/profile_screen.dart       | 42 +++++++++++++------
+ mental_reset/lib/state/auth_model.dart             |  6 ++-
+ mental_reset/lib/state/debug_settings.dart         |  4 +-
+ mental_reset/lib/state/sessions_model.dart         | 43 ++++++++++++++++++++
+ mental_reset/lib/widgets/state_views.dart          | 47 ++++++++++++++++++++++
+ mental_reset/pubspec.yaml                          |  4 +-
+ mental_reset/test/http_repository_test.dart        | 16 +++++++-
+ 13 files changed, 218 insertions(+), 30 deletions(-)

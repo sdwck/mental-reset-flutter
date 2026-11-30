@@ -37,7 +37,21 @@ class MindfulSession {
         'soundEnabled': soundEnabled,
       };
 
+  /// L6: полная запись для локального кэша (вместе с id и createdAt).
+  /// Читается обратно тем же fromJson, что и ответ сервера.
+  Map<String, dynamic> toCacheJson() => {
+        'id': id,
+        ...toJson(),
+        'createdAt': createdAt.toUtc().toIso8601String(),
+      };
+
+  /// Создана офлайн и ещё не получила id от сервера.
+  bool get isLocal => id.startsWith(localIdPrefix);
+
+  static const localIdPrefix = 'local-';
+
   MindfulSession copyWith({
+    String? id,
     String? title,
     String? practiceType,
     int? durationMin,
@@ -45,7 +59,7 @@ class MindfulSession {
     bool? soundEnabled,
   }) =>
       MindfulSession(
-        id: id,
+        id: id ?? this.id,
         title: title ?? this.title,
         practiceType: practiceType ?? this.practiceType,
         durationMin: durationMin ?? this.durationMin,
