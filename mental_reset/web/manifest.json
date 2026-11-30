@@ -1,11 +1,11 @@
 {
-    "name": "mental_reset",
-    "short_name": "mental_reset",
+    "name": "Mental Reset",
+    "short_name": "Mental Reset",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0E1424",
+    "theme_color": "#0E1424",
+    "description": "Mental Reset: breathing, meditation, focus and art therapy.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -25,8 +25,15 @@ class MindfulSession {
         durationMin: j['durationMin'] as int,
         notes: (j['notes'] as String?) ?? '',
         soundEnabled: (j['soundEnabled'] as bool?) ?? false,
-        createdAt: DateTime.parse(j['createdAt'] as String).toLocal(),
+        createdAt: parseServerTime(j['createdAt'] as String),
       );
+
+  /// Backend хранит время в UTC, но SQLite теряет пометку часового пояса,
+  /// и приходит «2026-11-30T19:02:04» без Z. Такую строку считаем UTC.
+  static DateTime parseServerTime(String s) {
+    final hasZone = RegExp(r'(Z|[+-]\d\d:?\d\d)$').hasMatch(s);
+    return DateTime.parse(hasZone ? s : '${s}Z').toLocal();
+  }
 
   /// Тело запроса POST/PUT: id и createdAt назначает сервер.
   Map<String, dynamic> toJson() => {

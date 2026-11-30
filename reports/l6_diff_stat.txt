@@ -1,14 +1,42 @@
- .../android/app/src/main/AndroidManifest.xml       |  5 ++-
- mental_reset/lib/core/result.dart                  |  7 +++-
- mental_reset/lib/data/api_client.dart              | 13 ++++--
- mental_reset/lib/data/session.dart                 | 16 +++++++-
- mental_reset/lib/main.dart                         | 14 +++++--
- mental_reset/lib/screens/journal_screen.dart       | 31 +++++++++++++-
- mental_reset/lib/screens/profile_screen.dart       | 42 +++++++++++++------
- mental_reset/lib/state/auth_model.dart             |  6 ++-
- mental_reset/lib/state/debug_settings.dart         |  4 +-
- mental_reset/lib/state/sessions_model.dart         | 43 ++++++++++++++++++++
- mental_reset/lib/widgets/state_views.dart          | 47 ++++++++++++++++++++++
- mental_reset/pubspec.yaml                          |  4 +-
- mental_reset/test/http_repository_test.dart        | 16 +++++++-
- 13 files changed, 218 insertions(+), 30 deletions(-)
+ .../android/app/src/main/AndroidManifest.xml       |   5 +-
+ .../main/res/drawable-v21/launch_background.xml    |  18 +-
+ .../src/main/res/drawable/launch_background.xml    |  18 +-
+ .../app/src/main/res/mipmap-hdpi/ic_launcher.png   | Bin 544 -> 4514 bytes
+ .../app/src/main/res/mipmap-mdpi/ic_launcher.png   | Bin 442 -> 2639 bytes
+ .../app/src/main/res/mipmap-xhdpi/ic_launcher.png  | Bin 721 -> 6646 bytes
+ .../app/src/main/res/mipmap-xxhdpi/ic_launcher.png | Bin 1031 -> 11541 bytes
+ .../src/main/res/mipmap-xxxhdpi/ic_launcher.png    | Bin 1443 -> 17092 bytes
+ .../app/src/main/res/values-night/styles.xml       |   2 +-
+ .../android/app/src/main/res/values/styles.xml     |   2 +-
+ mental_reset/lib/core/result.dart                  |   7 +-
+ mental_reset/lib/data/api_client.dart              |  45 +++-
+ .../lib/data/cached_session_repository.dart        | 270 +++++++++++++++++++++
+ mental_reset/lib/data/local_session_store.dart     |  89 +++++++
+ mental_reset/lib/data/session.dart                 |  25 +-
+ mental_reset/lib/main.dart                         |  28 ++-
+ mental_reset/lib/router.dart                       |   7 +-
+ .../lib/screens/activities_hub_screen.dart         | 114 +++++++--
+ mental_reset/lib/screens/journal_screen.dart       | 154 ++++++++++--
+ mental_reset/lib/screens/login_screen.dart         | 154 +++++++++---
+ mental_reset/lib/screens/nature_sounds_screen.dart | 122 ++++++++--
+ mental_reset/lib/screens/profile_screen.dart       | 100 ++++++--
+ .../lib/screens/session_detail_screen.dart         |  77 +++++-
+ mental_reset/lib/screens/session_form_screen.dart  | 153 ++++++++++--
+ mental_reset/lib/screens/welcome_screen.dart       |  54 ++++-
+ mental_reset/lib/state/auth_model.dart             |   6 +-
+ mental_reset/lib/state/debug_settings.dart         |   4 +-
+ mental_reset/lib/state/sessions_model.dart         |  63 +++++
+ mental_reset/lib/widgets/state_views.dart          | 127 +++++++++-
+ mental_reset/pubspec.yaml                          |   4 +-
+ mental_reset/test/cached_repository_test.dart      | 178 ++++++++++++++
+ mental_reset/test/fake_remote.dart                 |  77 ++++++
+ mental_reset/test/http_repository_test.dart        |  16 +-
+ mental_reset/test/journal_offline_widget_test.dart |  57 +++++
+ mental_reset/web/favicon.png                       | Bin 917 -> 2202 bytes
+ mental_reset/web/icons/Icon-192.png                | Bin 5292 -> 22709 bytes
+ mental_reset/web/icons/Icon-512.png                | Bin 8252 -> 79733 bytes
+ mental_reset/web/icons/Icon-maskable-192.png       | Bin 5594 -> 17092 bytes
+ mental_reset/web/icons/Icon-maskable-512.png       | Bin 20998 -> 66923 bytes
+ mental_reset/web/index.html                        |   6 +-
+ mental_reset/web/manifest.json                     |  10 +-
+ 41 files changed, 1759 insertions(+), 233 deletions(-)

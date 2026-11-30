@@ -28,6 +28,26 @@ class SessionsModel extends ChangeNotifier {
 
   int get totalMinutes => _items.fold(0, (sum, s) => sum + s.durationMin);
 
+  /// Сессии за последние 7 дней — для сводки на главном экране и в дневнике.
+  List<MindfulSession> get _thisWeek {
+    final from = DateTime.now().subtract(const Duration(days: 7));
+    return _items.where((s) => s.createdAt.isAfter(from)).toList();
+  }
+
+  int get weekCount => _thisWeek.length;
+
+  int get weekMinutes => _thisWeek.fold(0, (sum, s) => sum + s.durationMin);
+
+  /// Самый частый тип практики или null, если сессий нет.
+  String? get favoritePractice {
+    if (_items.isEmpty) return null;
+    final counts = <String, int>{};
+    for (final s in _items) {
+      counts[s.practiceType] = (counts[s.practiceType] ?? 0) + 1;
+    }
+    return (counts.entries.toList()..sort((a, b) => b.value.compareTo(a.value))).first.key;
+  }
+
   // ---------- L6: офлайн-состояние (если репозиторий его поддерживает) ----------
 
   OfflineAware? get _offlineRepo => _repo is OfflineAware ? _repo as OfflineAware : null;

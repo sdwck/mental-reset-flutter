@@ -6,13 +6,17 @@ import 'package:provider/provider.dart';
 import '../core/result.dart';
 import '../data/session.dart';
 import '../state/sessions_model.dart';
+import '../ui/theme.dart';
 
 /// Форма из L3, теперь связанная с моделью: валидный submit пишет через repository.
 /// sessionId == null → создание, иначе → редактирование.
 class SessionFormScreen extends StatefulWidget {
-  const SessionFormScreen({super.key, this.sessionId});
+  const SessionFormScreen({super.key, this.sessionId, this.initialType});
 
   final String? sessionId;
+
+  /// Практика, выбранная на главном экране (?type=...).
+  final String? initialType;
 
   @override
   State<SessionFormScreen> createState() => _SessionFormScreenState();
@@ -28,9 +32,13 @@ class _SessionFormScreenState extends State<SessionFormScreen> {
   bool _saving = false; // эфемерное состояние формы
   MindfulSession? _editing;
 
+  static const _quickDurations = [5, 10, 15, 25];
+
   @override
   void initState() {
     super.initState();
+    final type = widget.initialType;
+    if (type != null && practiceStyles.containsKey(type)) _practiceType = type;
     final id = widget.sessionId;
     if (id != null) {
       _editing = context.read<SessionsModel>().byId(id);
@@ -87,39 +95,71 @@ class _SessionFormScreenState extends State<SessionFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final accent = _practiceType == null ? AppColors.primary : practiceStyle(_practiceType!).color;
     return Scaffold(
       appBar: AppBar(
-          title: Text(_editing == null ? 'Новая сессия осознанности' : 'Редактирование')),
+        title: Text(_editing == null ? 'Новая сессия' : 'Редактирование',
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
           children: [
+            const SectionTitle('ПРАКТИКА'),
+            // Выбор практики плитками вместо выпадающего списка; валидация через FormField.
+            FormField<String>(
+              initialValue: _practiceType,
+              validator: (_) => _practiceType == null ? 'Выберите тип практики' : null,
+              builder: (field) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  GridView.count(
+                    crossAxisCount: 2,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 10,
+                    crossAxisSpacing: 10,
+                    childAspectRatio: 2.6,
+                    children: [
+                      for (final e in practiceStyles.entries)
+                        _PracticeOption(
+                          style: e.value,
+                          selected: _practiceType == e.key,
+                          onTap: () {
+                            setState(() => _practiceType = e.key);
+                            field.didChange(e.key);
+                          },
+                        ),
+                    ],
+                  ),
+                  if (field.hasError)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8, left: 4),
+                      child: Text(field.errorText!,
+                          style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12)),
+                    ),
+                ],
+              ),
+            ),
+            const SectionTitle('ОПИСАНИЕ'),
             TextFormField(
               controller: _titleCtrl,
               textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(labelText: 'Название сессии'),
+              decoration: const InputDecoration(labelText: 'Название сессии', prefixIcon: Icon(Icons.title)),
               validator: (v) => (v == null || v.trim().length < 3)
                   ? 'Название обязательно (мин. 3 символа)'
                   : null,
             ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              initialValue: _practiceType,
-              items: [
-                for (final e in practiceTypeLabels.entries)
-                  DropdownMenuItem(value: e.key, child: Text(e.value)),
-              ],
-              onChanged: (v) => setState(() => _practiceType = v),
-              decoration: const InputDecoration(labelText: 'Тип практики'),
-              validator: (v) => v == null ? 'Выберите тип практики' : null,
-            ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             TextFormField(
               controller: _durationCtrl,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: const InputDecoration(labelText: 'Длительность (минут: 1 — 120)'),
+              decoration: const InputDecoration(
+                labelText: 'Длительность, минут (1–120)',
+                prefixIcon: Icon(Icons.timer_outlined),
+              ),
               validator: (v) {
                 final n = int.tryParse(v ?? '');
                 return (n == null || n < 1 || n > 120)
@@ -127,29 +167,92 @@ class _SessionFormScreenState extends State<SessionFormScreen> {
                     : null;
               },
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final m in _quickDurations)
+                  ChoiceChip(
+                    showCheckmark: false,
+                    label: Text('$m мин'),
+                    selected: _durationCtrl.text == '$m',
+                    selectedColor: accent.withValues(alpha: 0.25),
+                    onSelected: (_) => setState(() => _durationCtrl.text = '$m'),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 14),
             TextFormField(
               controller: _notesCtrl,
               maxLines: 4,
-              decoration: const InputDecoration(labelText: 'Заметки и намерения'),
+              decoration: const InputDecoration(
+                labelText: 'Заметки и намерения',
+                alignLabelWithHint: true,
+              ),
               validator: (v) => (v == null || v.trim().length < 5)
                   ? 'Добавьте описание намерения (мин. 5 символов)'
                   : null,
             ),
-            SwitchListTile(
-              title: const Text('Звуковое сопровождение'),
-              value: _soundEnabled,
-              onChanged: (v) => setState(() => _soundEnabled = v),
+            const SizedBox(height: 14),
+            Card(
+              child: SwitchListTile(
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                secondary: Icon(_soundEnabled ? Icons.volume_up_outlined : Icons.volume_off_outlined),
+                title: const Text('Звуковое сопровождение'),
+                value: _soundEnabled,
+                onChanged: (v) => setState(() => _soundEnabled = v),
+              ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 24),
             FilledButton(
               onPressed: _saving ? null : _submit,
               child: _saving
                   ? const SizedBox(
-                      width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                      width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4))
                   : const Text('Сохранить сессию'),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PracticeOption extends StatelessWidget {
+  const _PracticeOption({required this.style, required this.selected, required this.onTap});
+
+  final PracticeStyle style;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: selected ? style.color.withValues(alpha: 0.22) : AppColors.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: selected ? style.color : AppColors.outline, width: selected ? 1.5 : 1),
+          ),
+          child: Row(
+            children: [
+              Icon(style.icon, color: style.color, size: 22),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(style.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontWeight: selected ? FontWeight.w700 : FontWeight.w500)),
+              ),
+              if (selected) Icon(Icons.check_circle, color: style.color, size: 18),
+            ],
+          ),
         ),
       ),
     );

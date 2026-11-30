@@ -11,6 +11,7 @@ import 'router.dart';
 import 'state/auth_model.dart';
 import 'state/debug_settings.dart';
 import 'state/sessions_model.dart';
+import 'ui/theme.dart';
 
 /// Корень композиции. Единственное место, где выбирается реализация репозитория.
 /// L4: MockSessionRepository; L5: HttpSessionRepository на собственном backend-е;
@@ -58,13 +59,7 @@ class MentalResetApp extends StatelessWidget {
     return MaterialApp.router(
       title: 'Mental Reset',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF1B2A4A),
-          brightness: Brightness.dark,
-        ),
-        useMaterial3: true,
-      ),
+      theme: buildTheme(),
       routerConfig: router,
     );
   }

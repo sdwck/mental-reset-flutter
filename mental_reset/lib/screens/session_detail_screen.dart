@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../core/result.dart';
 import '../data/session.dart';
 import '../state/sessions_model.dart';
+import '../ui/theme.dart';
 import '../widgets/state_views.dart';
 
 /// Детали сессии: экран сам загружает запись по id через репозиторий
@@ -39,10 +40,11 @@ class _SessionDetailScreenState extends State<SessionDetailScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Сессия'),
+        title: const Text('Сессия', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
         actions: [
           IconButton(
-            icon: const Icon(Icons.edit),
+            tooltip: 'Редактировать',
+            icon: const Icon(Icons.edit_outlined),
             onPressed: () => context.push('/journal/session/${widget.sessionId}/edit'),
           ),
         ],
@@ -74,17 +76,70 @@ class _Details extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = session;
+    final style = practiceStyle(s.practiceType);
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
       children: [
-        Text(s.title, style: Theme.of(context).textTheme.headlineSmall),
-        const SizedBox(height: 12),
-        ListTile(leading: const Icon(Icons.category), title: Text(practiceTypeLabels[s.practiceType] ?? s.practiceType)),
-        ListTile(leading: const Icon(Icons.timer), title: Text('${s.durationMin} мин')),
-        ListTile(leading: const Icon(Icons.notes), title: Text(s.notes)),
-        ListTile(
-          leading: Icon(s.soundEnabled ? Icons.volume_up : Icons.volume_off),
-          title: Text(s.soundEnabled ? 'Со звуком' : 'Без звука'),
+        // Цветная шапка по типу практики.
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            gradient: style.gradient,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: style.color.withValues(alpha: 0.35)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.background.withValues(alpha: 0.35),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Icon(style.icon, color: Colors.white, size: 30),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(style.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                        Text(style.tagline,
+                            style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: 0.75))),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Text(s.title, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, height: 1.15)),
+              const SizedBox(height: 8),
+              Text(formatDate(s.createdAt), style: TextStyle(color: Colors.white.withValues(alpha: 0.75))),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            StatTile(value: '${s.durationMin} мин', label: 'длительность', icon: Icons.timer_outlined),
+            const SizedBox(width: 12),
+            StatTile(
+              value: s.soundEnabled ? 'Со звуком' : 'Тишина',
+              label: 'сопровождение',
+              icon: s.soundEnabled ? Icons.volume_up_outlined : Icons.volume_off_outlined,
+            ),
+          ],
+        ),
+        const SectionTitle('ЗАМЕТКИ И НАМЕРЕНИЯ'),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Text(s.notes.isEmpty ? 'Без заметок' : s.notes,
+                style: const TextStyle(fontSize: 16, height: 1.45)),
+          ),
         ),
       ],
     );

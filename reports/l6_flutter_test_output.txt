@@ -13,6 +13,9 @@
 00:00 +12: test/cached_repository_test.dart: офлайн-детали: запись отдаётся из кэша
 00:00 +13: test/cached_repository_test.dart: выход из аккаунта очищает кэш и очередь
 00:00 +14: test/http_repository_test.dart: login + CRUD через HttpSessionRepository
-00:00 +15: test/journal_offline_widget_test.dart: онлайн: список без плашки
-00:00 +16: test/journal_offline_widget_test.dart: офлайн: данные из кэша, плашка и значок неотправленного
-00:00 +17: All tests passed!
+00:00 +15: test/session_time_test.dart: строка без Z трактуется как UTC
+00:00 +16: test/journal_offline_widget_test.dart: онлайн: список без плашки
+00:00 +17: test/journal_offline_widget_test.dart: онлайн: список без плашки
+00:00 +18: test/journal_offline_widget_test.dart: онлайн: список без плашки
+00:00 +19: test/journal_offline_widget_test.dart: офлайн: данные из кэша, плашка и значок неотправленного
+00:00 +20: All tests passed!

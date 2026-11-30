@@ -32,7 +32,12 @@ GoRouter createRouter(AuthModel auth) => GoRouter(
             path: '/home',
             builder: (_, _) => const ActivitiesHubScreen(),
             routes: [
-              GoRoute(path: 'new-session', builder: (_, _) => const SessionFormScreen()),
+              GoRoute(
+                path: 'new-session',
+                // ?type=breathe — практика, выбранная на главном экране.
+                builder: (_, state) =>
+                    SessionFormScreen(initialType: state.uri.queryParameters['type']),
+              ),
             ],
           ),
         ]),
