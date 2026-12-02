@@ -5,6 +5,7 @@ import 'state/auth_model.dart';
 import 'screens/journal_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/nature_sounds_screen.dart';
+import 'screens/practice_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/session_detail_screen.dart';
 import 'screens/session_form_screen.dart';
@@ -32,6 +33,10 @@ GoRouter createRouter(AuthModel auth) => GoRouter(
             path: '/home',
             builder: (_, _) => const ActivitiesHubScreen(),
             routes: [
+              GoRoute(
+                path: 'practice/:type',
+                builder: (_, state) => PracticeScreen(type: state.pathParameters['type']!),
+              ),
               GoRoute(
                 path: 'new-session',
                 // ?type=breathe — практика, выбранная на главном экране.

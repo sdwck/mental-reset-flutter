@@ -1,33 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../audio/sound_service.dart';
 import '../ui/theme.dart';
 
-/// Пример ЭФЕМЕРНОГО состояния: выбранный звук нужен только этому экрану,
-/// поэтому хватает setState — Provider здесь был бы лишним.
-class NatureSoundsScreen extends StatefulWidget {
+/// Звуки природы. Воспроизведением владеет общий SoundService,
+/// поэтому звук не обрывается при переходе на другие вкладки или в практику.
+class NatureSoundsScreen extends StatelessWidget {
   const NatureSoundsScreen({super.key});
 
   @override
-  State<NatureSoundsScreen> createState() => _NatureSoundsScreenState();
-}
-
-class _NatureSoundsScreenState extends State<NatureSoundsScreen> {
-  static const _sounds = [
-    ('Rain', 'Soft rain outside the window', Icons.water_drop_outlined, Color(0xFF5CC8F5)),
-    ('Forest', 'Birds and rustling leaves', Icons.forest_outlined, Color(0xFF7EDC9A)),
-    ('Waves', 'Surf at sunrise', Icons.waves, Color(0xFF8EA8FF)),
-    ('Campfire', 'Crackling logs', Icons.local_fire_department_outlined, Color(0xFFFFBC5C)),
-  ];
-  String? _playing;
-
-  @override
   Widget build(BuildContext context) {
+    final sound = context.watch<SoundService>();
+    final playing = sound.current;
     return Scaffold(
       appBar: AppBar(title: const Text('Nature sounds')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
         children: [
-          const Text('Background for breathing, focus or sleep. Tap again to turn it off.',
+          const Text('Background for breathing, focus or sleep. Keeps playing in other tabs. Tap again to stop.',
               style: TextStyle(color: AppColors.textMuted)),
           const SizedBox(height: 18),
           GridView.count(
@@ -38,30 +29,45 @@ class _NatureSoundsScreenState extends State<NatureSoundsScreen> {
             crossAxisSpacing: 12,
             childAspectRatio: 0.95,
             children: [
-              for (final (name, hint, icon, color) in _sounds)
+              for (final e in ambientSounds.entries)
                 _SoundTile(
-                  name: name,
-                  hint: hint,
-                  icon: icon,
-                  color: color,
-                  playing: _playing == name,
-                  onTap: () => setState(() => _playing = _playing == name ? null : name),
+                  sound: e.value,
+                  playing: playing == e.key,
+                  onTap: () => sound.toggle(e.key),
                 ),
             ],
           ),
           const SizedBox(height: 18),
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 250),
-            child: _playing == null
+            child: playing == null
                 ? const SizedBox.shrink()
                 : Card(
-                    key: ValueKey(_playing),
-                    child: ListTile(
-                      leading: const Icon(Icons.graphic_eq, color: AppColors.primary),
-                      title: Text('Now playing: $_playing'),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.stop_circle_outlined),
-                        onPressed: () => setState(() => _playing = null),
+                    key: ValueKey(playing),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+                      child: Column(
+                        children: [
+                          ListTile(
+                            leading: const Icon(Icons.graphic_eq, color: AppColors.primary),
+                            title: Text('Now playing: ${ambientSounds[playing]!.name}'),
+                            trailing: IconButton(
+                              icon: const Icon(Icons.stop_circle_outlined),
+                              onPressed: sound.stop,
+                            ),
+                          ),
+                          Row(
+                            children: [
+                              const SizedBox(width: 16),
+                              const Icon(Icons.volume_down, color: AppColors.textMuted),
+                              Expanded(
+                                child: Slider(value: sound.volume, onChanged: sound.setVolume),
+                              ),
+                              const Icon(Icons.volume_up, color: AppColors.textMuted),
+                              const SizedBox(width: 16),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -73,24 +79,15 @@ class _NatureSoundsScreenState extends State<NatureSoundsScreen> {
 }
 
 class _SoundTile extends StatelessWidget {
-  const _SoundTile({
-    required this.name,
-    required this.hint,
-    required this.icon,
-    required this.color,
-    required this.playing,
-    required this.onTap,
-  });
+  const _SoundTile({required this.sound, required this.playing, required this.onTap});
 
-  final String name;
-  final String hint;
-  final IconData icon;
-  final Color color;
+  final AmbientSound sound;
   final bool playing;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final color = sound.color;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -109,16 +106,16 @@ class _SoundTile extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(icon, color: color, size: 30),
+                  Icon(sound.icon, color: color, size: 30),
                   const Spacer(),
                   Icon(playing ? Icons.pause_circle_filled : Icons.play_circle_outline,
                       color: playing ? color : AppColors.textMuted, size: 28),
                 ],
               ),
               const Spacer(),
-              Text(name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              Text(sound.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 2),
-              Text(hint, style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
+              Text(sound.hint, style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
             ],
           ),
         ),

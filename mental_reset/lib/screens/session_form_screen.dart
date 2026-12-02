@@ -8,7 +8,8 @@ import '../data/session.dart';
 import '../state/sessions_model.dart';
 import '../ui/theme.dart';
 
-/// Форма из L3, теперь связанная с моделью: валидный submit пишет через repository.
+/// Ручная запись в дневник (если практика была без приложения) и правка записи.
+/// Только практика и минуты; заметка по желанию, название ставится само.
 /// sessionId == null → создание, иначе → редактирование.
 class SessionFormScreen extends StatefulWidget {
   const SessionFormScreen({super.key, this.sessionId, this.initialType});
@@ -24,11 +25,9 @@ class SessionFormScreen extends StatefulWidget {
 
 class _SessionFormScreenState extends State<SessionFormScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _titleCtrl = TextEditingController();
   final _durationCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
   String? _practiceType;
-  bool _soundEnabled = true;
   bool _saving = false; // эфемерное состояние формы
   MindfulSession? _editing;
 
@@ -44,21 +43,25 @@ class _SessionFormScreenState extends State<SessionFormScreen> {
       _editing = context.read<SessionsModel>().byId(id);
       final s = _editing;
       if (s != null) {
-        _titleCtrl.text = s.title;
         _durationCtrl.text = '${s.durationMin}';
         _notesCtrl.text = s.notes;
         _practiceType = s.practiceType;
-        _soundEnabled = s.soundEnabled;
       }
     }
   }
 
   @override
   void dispose() {
-    _titleCtrl.dispose();
     _durationCtrl.dispose();
     _notesCtrl.dispose();
     super.dispose();
+  }
+
+  /// Своё название записи сохраняем, пока не сменили практику.
+  String _autoTitle() {
+    final e = _editing;
+    if (e != null && e.practiceType == _practiceType) return e.title;
+    return practiceStyle(_practiceType!).name;
   }
 
   Future<void> _submit() async {
@@ -68,11 +71,11 @@ class _SessionFormScreenState extends State<SessionFormScreen> {
     final model = context.read<SessionsModel>();
     final draft = MindfulSession(
       id: _editing?.id ?? '',
-      title: _titleCtrl.text.trim(),
+      title: _autoTitle(),
       practiceType: _practiceType!,
       durationMin: int.parse(_durationCtrl.text),
       notes: _notesCtrl.text.trim(),
-      soundEnabled: _soundEnabled,
+      soundEnabled: _editing?.soundEnabled ?? false,
       createdAt: _editing?.createdAt ?? DateTime.now(),
     );
     final r = _editing == null ? await model.add(draft) : await model.edit(draft);
@@ -98,7 +101,7 @@ class _SessionFormScreenState extends State<SessionFormScreen> {
     final accent = _practiceType == null ? AppColors.primary : practiceStyle(_practiceType!).color;
     return Scaffold(
       appBar: AppBar(
-        title: Text(_editing == null ? 'New session' : 'Edit session',
+        title: Text(_editing == null ? 'Log a session' : 'Edit session',
             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
       ),
       body: Form(
@@ -142,16 +145,7 @@ class _SessionFormScreenState extends State<SessionFormScreen> {
                 ],
               ),
             ),
-            const SectionTitle('DETAILS'),
-            TextFormField(
-              controller: _titleCtrl,
-              textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(labelText: 'Session title', prefixIcon: Icon(Icons.title)),
-              validator: (v) => (v == null || v.trim().length < 3)
-                  ? 'Title is required (at least 3 characters)'
-                  : null,
-            ),
-            const SizedBox(height: 14),
+            const SectionTitle('HOW LONG'),
             TextFormField(
               controller: _durationCtrl,
               keyboardType: TextInputType.number,
@@ -184,23 +178,10 @@ class _SessionFormScreenState extends State<SessionFormScreen> {
             const SizedBox(height: 14),
             TextFormField(
               controller: _notesCtrl,
-              maxLines: 4,
+              maxLines: 3,
               decoration: const InputDecoration(
-                labelText: 'Notes and intentions',
+                labelText: 'Note (optional)',
                 alignLabelWithHint: true,
-              ),
-              validator: (v) => (v == null || v.trim().length < 5)
-                  ? 'Describe your intention (at least 5 characters)'
-                  : null,
-            ),
-            const SizedBox(height: 14),
-            Card(
-              child: SwitchListTile(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                secondary: Icon(_soundEnabled ? Icons.volume_up_outlined : Icons.volume_off_outlined),
-                title: const Text('Background sound'),
-                value: _soundEnabled,
-                onChanged: (v) => setState(() => _soundEnabled = v),
               ),
             ),
             const SizedBox(height: 24),

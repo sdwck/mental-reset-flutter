@@ -6,7 +6,7 @@ import '../state/sessions_model.dart';
 import '../ui/theme.dart';
 
 /// Главный экран: приветствие, сводка за неделю и каталог практик.
-/// Нажатие на практику открывает форму новой сессии с уже выбранным типом.
+/// Нажатие на практику запускает её; итог сохраняется в дневник в конце.
 class ActivitiesHubScreen extends StatelessWidget {
   const ActivitiesHubScreen({super.key});
 
@@ -26,8 +26,8 @@ class ActivitiesHubScreen extends StatelessWidget {
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/home/new-session'),
-        icon: const Icon(Icons.add),
-        label: const Text('New session'),
+        icon: const Icon(Icons.edit_note),
+        label: const Text('Log manually'),
       ),
       body: SafeArea(
         child: ListView(
@@ -56,7 +56,7 @@ class ActivitiesHubScreen extends StatelessWidget {
                 for (final e in practiceStyles.entries)
                   _PracticeTile(
                     style: e.value,
-                    onTap: () => context.push('/home/new-session?type=${e.key}'),
+                    onTap: () => context.push('/home/practice/${e.key}'),
                   ),
               ],
             ),

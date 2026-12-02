@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'audio/sound_service.dart';
 import 'data/api_client.dart';
 import 'data/cached_session_repository.dart';
 import 'data/http_session_repository.dart';
@@ -41,6 +42,7 @@ Future<void> main() async {
         ChangeNotifierProvider<DebugSettings>.value(value: debug),
         ChangeNotifierProvider<ServerConfig>.value(value: server),
         ChangeNotifierProvider<AuthModel>.value(value: auth),
+        ChangeNotifierProvider(create: (_) => SoundService()),
         // Фабрика в create: модель создаётся один раз и сразу начинает загрузку.
         ChangeNotifierProvider(create: (_) => SessionsModel(repository)..load()),
       ],
