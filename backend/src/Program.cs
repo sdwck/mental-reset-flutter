@@ -35,6 +35,25 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDb>();
     db.Database.EnsureCreated();
+    // Cloud demo (Render): the free instance loses its disk when it sleeps, so the demo account is recreated on start.
+    if (app.Configuration["Demo:Seed"] == "true" && !db.Users.Any())
+    {
+        var demo = new User { Email = "demo.l6@pam.md", PasswordHash = Hash("demo123") };
+        db.Users.Add(demo);
+        db.SaveChanges();
+        var now = DateTime.UtcNow;
+        (string Title, string Type, int Min, string Notes, bool Sound)[] seed =
+        [
+            ("Morning breathing", "breathe", 5, "Start the day calmly", false),
+            ("Focus on labs", "timer", 25, "One pomodoro without the phone", true),
+            ("Break between classes", "canvas", 10, "Draw something, switch off for a bit", false),
+            ("Evening reset", "meditation", 15, "Release the tension after the day", true),
+            ("Breathing on the trolleybus", "breathe", 7, "Recorded without network", true),
+        ];
+        for (var i = 0; i < seed.Length; i++)
+            db.Sessions.Add(new MindfulSession { UserId = demo.Id, Title = seed[i].Title, PracticeType = seed[i].Type, DurationMin = seed[i].Min, Notes = seed[i].Notes, SoundEnabled = seed[i].Sound, CreatedAt = now.AddMinutes(i - seed.Length) });
+        db.SaveChanges();
+    }
 }
 
 app.UseCors();
