@@ -1,0 +1,8 @@
+**/bin/
+**/obj/
+**/*.db
+**/*.db-*
+**/uploads/
+mental_reset/
+reports/
+.git/

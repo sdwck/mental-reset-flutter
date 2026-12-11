@@ -1,9 +1,9 @@
-# L6: demo data for the local lab backend (http://localhost:5080).
+# L6: demo data for the lab backend (local http://localhost:5080 or the Azure URL via -Api).
 # Creates a test account and a few sessions for screenshots and the defense.
-# Local lab server only. -Reset deletes the account's existing sessions first.
-param([switch]$Reset)
+# -Reset deletes the account's existing sessions first.
+param([switch]$Reset, [string]$Api = 'http://localhost:5080')
 
-$api = 'http://localhost:5080'
+$api = $Api.TrimEnd('/')
 $account = @{ email = 'demo.l6@pam.md'; password = 'demo123' }
 
 try {

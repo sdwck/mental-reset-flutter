@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: mental-reset-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: Jwt__Key
+        generateValue: true
